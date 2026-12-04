@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title | default('Student Support Case Management System') }}</title>
+    <!-- Load local stylesheet to avoid external CDN supply-chain risks -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Role-aware navigation bar enforcing Principle of Least Privilege -->
+    <nav class="navbar">
+        <div class="nav-brand">University Student Support Portal</div>
+        <div class="nav-links">
+            {% if current_user.is_authenticated %}
+                <span class="user-badge">{{ current_user.full_name }} (({{ current_user.role.upper() }}))</span>
+                <a href="{{ url_for('cases.dashboard') }}">Dashboard</a>
+                {% if current_user.role == 'student' %}
+                    <a href="{{ url_for('cases.new_case') }}">New Support Request</a>
+                {% endif %}
+                {% if current_user.role == 'admin' %}
+                    <a href="{{ url_for('cases.admin_users') }}">Manage Users</a>
+                    <a href="{{ url_for('cases.audit_logs') }}">Audit Logs</a>
+                {% endif %}
+                <!-- Logout uses CSRF-protected POST request -->
+                <form action="{{ url_for('auth.logout') }}" method="POST" class="inline-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn-danger">Logout</button>
+                </form>
+            {% else %}
+                <a href="{{ url_for('auth.login') }}">Login</a>
+                <a href="{{ url_for('auth.register') }}">Register</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <main class="container">
+        <!-- Jinja2 auto-escapes flashed messages to prevent XSS -->
+        {% with messages = get_flashed_messages(with_categories=True) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Local client-side validation script -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
