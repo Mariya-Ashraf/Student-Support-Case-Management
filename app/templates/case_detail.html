@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <div class="top-bar">
+    <div>
+      <h2>{{ case.subject }}</h2>
+      <p style="color:var(--muted)">Category: <strong>{{ case.category }}</strong> &bull; Priority: <strong>{{ case.priority }}</strong> &bull; Status: <span class="pill">{{ case.status }}</span></p>
+      <p style="color:var(--muted);font-size:.86rem">Student: {{ case.student_name }} ({{ case.student_number }} &bull; {{ case.course }})</p>
+    </div>
+    <a href="{{ url_for('cases.dashboard') }}" class="btn btn-outline btn-sm">&larr; Back to Dashboard</a>
+  </div>
+  <div style="background:#f8fafc;padding:1.15rem;border-radius:10px;border:1px solid var(--border);margin-bottom:1.5rem">
+    <strong>Decrypted Confidential Disclosure:</strong>
+    <p style="margin-top:.5rem">{{ case.description }}</p>
+  </div>
+  <h3>Encrypted Advisor Notes</h3>
+  {% for n in case.decrypted_notes or [] %}
+  <div style="padding:.8rem;border-left:4px solid var(--accent);background:#f8fafc;margin:.6rem 0;border-radius:6px">
+    <strong>{{ n.author_name }} ({{ n.author_role|title }})</strong>: {{ n.content }}
+  </div>
+  {% else %}<p style="color:var(--muted)">No internal advisor notes recorded yet.</p>{% endfor %}
+  {% if current_user.role in ('staff', 'admin') %}
+  <form method="POST" style="margin-top:1.5rem;border-top:1px solid var(--border);padding-top:1.25rem">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-group"><label>Update Case Status</label><select name="status">{% for st in statuses %}<option value="{{ st }}" {% if st == case.status %}selected{% endif %}>{{ st }}</option>{% endfor %}</select></div>
+    <div class="form-group"><label>Add Encrypted Internal Advisor Note</label><textarea name="internal_note" rows="3"></textarea></div>
+    <button type="submit" class="btn btn-primary btn-sm">Save Encrypted Update</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

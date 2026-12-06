@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>My Profile &amp; Security Settings</h1>
+<p style="color:var(--muted);margin-bottom:1.5rem">Manage your university identity attributes and rotate your account password.</p>
+<div class="grid-2">
+  <div class="card">
+    <h3>University Profile</h3>
+    <form method="POST" style="margin-top:1rem">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="form_action" value="profile">
+      <div class="form-group"><label>Full Name</label><input type="text" name="full_name" value="{{ current_user.full_name }}" required></div>
+      <div class="form-group"><label>University Email (Immutable)</label><input type="email" value="{{ current_user.email }}" disabled></div>
+      <div class="form-group"><label>Student / Staff ID</label><input type="text" name="student_number" value="{{ current_user.student_number }}"></div>
+      <div class="form-group"><label>Course / Department</label><input type="text" name="course" value="{{ current_user.course }}"></div>
+      <button type="submit" class="btn btn-primary btn-sm">Save Profile</button>
+    </form>
+  </div>
+  <div class="card">
+    <h3>Change Password</h3>
+    <form method="POST" style="margin-top:1rem">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="form_action" value="password">
+      <div class="form-group"><label>Current Password</label><input type="password" name="current_password" required></div>
+      <div class="form-group"><label>New Password (8+ chars, upper, lower, digit, symbol)</label><input type="password" name="new_password" required></div>
+      <div class="form-group"><label>Confirm New Password</label><input type="password" name="confirm_password" required></div>
+      <button type="submit" class="btn btn-teal btn-sm">Update Password</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

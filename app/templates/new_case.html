@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card" style="max-width:700px">
+  <h2>Submit Confidential Support Request</h2>
+  <p style="color:var(--muted);margin-bottom:1.25rem">Your disclosure is encrypted with Fernet (AES-128-CBC + HMAC) prior to MongoDB persistence.</p>
+  <form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Support Category</label>
+        <select name="category">{% for cat in categories %}<option value="{{ cat }}">{{ cat }}</option>{% endfor %}</select>
+      </div>
+      <div class="form-group">
+        <label>Urgency / Priority</label>
+        <select name="priority">{% for p in priorities %}<option value="{{ p }}" {% if p == 'Medium' %}selected{% endif %}>{{ p }}</option>{% endfor %}</select>
+      </div>
+    </div>
+    <div class="form-group"><label>Subject</label><input type="text" name="subject" required></div>
+    <div class="form-group"><label>Confidential Description</label><textarea name="description" rows="5" required></textarea></div>
+    <button type="submit" class="btn btn-primary">Encrypt &amp; Submit Case</button>
+  </form>
+</div>
+{% endblock %}

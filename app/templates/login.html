@@ -1,21 +1,46 @@
 {% extends "base.html" %}
-{% block content %}
-<div class="card auth-card">
-    <h2>Secure Portal Login</h2>
-    <p class="subtitle">Sign in to access Student Support Case Management</p>
-    <!-- POST form protected by anti-CSRF token and rate limiting -->
-    <form method="POST" action="{{ url_for('auth.login') }}">
+{% block public_body %}
+<div class="split-auth">
+  <div class="split-box">
+    <div class="split-left">
+      <div>
+        <h2>Confidential Support Portal</h2>
+        <p style="color:#dbeafe;font-size:.92rem">Protected under GDPR &amp; Leeds Trinity University SSDLC security standards.</p>
+        <ul>
+          <li>&#10003; Fernet AES-128-CBC + HMAC case encryption</li>
+          <li>&#10003; Strict IDOR &amp; Role-Based Access Control</li>
+          <li>&#10003; Brute-force lockout &amp; rate limiting</li>
+          <li>&#10003; Immutable UTC security audit logging</li>
+        </ul>
+      </div>
+      <div style="font-size:.8rem;color:#bfdbfe">COM7033 Secure Software Development</div>
+    </div>
+    <div class="split-right">
+      <div class="role-tabs">
+        <a href="{{ url_for('auth.login', role='student') }}" class="role-tab {% if selected_role != 'staff' and selected_role != 'admin' %}active{% endif %}">Student</a>
+        <a href="{{ url_for('auth.login', role='staff') }}" class="role-tab {% if selected_role == 'staff' %}active{% endif %}">Advisor</a>
+        <a href="{{ url_for('auth.login', role='admin') }}" class="role-tab {% if selected_role == 'admin' %}active{% endif %}">Admin</a>
+      </div>
+      <h2 style="color:var(--navy);margin-bottom:.25rem">Sign In</h2>
+      <p style="color:var(--muted);font-size:.88rem;margin-bottom:1.25rem">Enter your university credentials to continue</p>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in messages %}<div class="alert alert-{{ cat }}">{{ msg }}</div>{% endfor %}
+      {% endwith %}
+      <form method="POST" action="{{ url_for('auth.login') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="portal_role" value="{{ selected_role if selected_role in ('staff', 'admin') else 'student' }}">
         <div class="form-group">
-            <label for="email">University Email</label>
-            <input type="email" id="email" name="email" required maxlength="120" autocomplete="username">
+          <label for="email">University Email</label>
+          <input id="email" type="email" name="email" placeholder="name@uni.ac.uk" required>
         </div>
         <div class="form-group">
-            <label for="password">Password</label>
-            <input type="password" id="password" name="password" required autocomplete="current-password">
+          <label for="password">Password</label>
+          <input id="password" type="password" name="password" placeholder="Enter password" required>
         </div>
-        <button type="submit" class="btn-primary">Sign In</button>
-    </form>
-    <p class="footer-link">New student? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+        <button type="submit" class="btn btn-primary" style="width:100%">Sign In Securely</button>
+      </form>
+      <p style="margin-top:1.2rem;text-align:center;font-size:.88rem;color:var(--muted)">New user? <a href="{{ url_for('auth.register') }}" style="color:var(--accent);font-weight:600">Create an account</a></p>
+    </div>
+  </div>
 </div>
 {% endblock %}

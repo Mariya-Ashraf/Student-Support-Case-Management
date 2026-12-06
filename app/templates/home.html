@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% block public_body %}
+<section class="hero-split">
+  <div class="hero-inner">
+    <div>
+      <span class="hero-badge">UK GDPR Compliant &bull; COM7033 Secure Architecture</span>
+      <h1>Confidential Student Support, Built on Privacy &amp; Trust.</h1>
+      <p>UniCare Shield replaces insecure emails and spreadsheets with a zero-trust case management vault?protecting student wellbeing, academic, financial, disability, and accommodation disclosures using field-level Fernet encryption at rest.</p>
+      <div style="display:flex;gap:.9rem;flex-wrap:wrap">
+        <a href="{{ url_for('auth.register') }}" class="btn btn-teal">Open Student Account</a>
+        <a href="{{ url_for('auth.login', role='student') }}" class="btn btn-outline">Portal Sign In</a>
+        <a href="#services" class="btn btn-primary">Explore Support Areas</a>
+      </div>
+    </div>
+    <div class="vault-card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong style="font-size:.95rem">Live Cryptographic Vault Inspection</strong>
+        <span style="color:#6ee7b7;font-size:.76rem;font-weight:700">&#9679; AES-128-CBC + HMAC</span>
+      </div>
+      <div class="vault-row">
+        <div style="color:#93c5fd;font-weight:700">1. Authorised Student / Advisor View (In-Memory)</div>
+        <div style="color:#f8fafc;margin-top:.2rem">"Requesting confidential wellbeing counselling ahead of January assessments."</div>
+      </div>
+      <div class="vault-row">
+        <div style="color:#fbbf24;font-weight:700">2. MongoDB Atlas Storage (Encrypted at Rest)</div>
+        <div class="vault-cipher">gAAAAABnV9xK8mP2_encrypted_fernet_ciphertext_token_94a7f2c1==</div>
+      </div>
+      <div style="margin-top:.85rem;font-size:.78rem;color:#cbd5e1">Enforced by strict RBAC, IDOR ownership validation, and immutable UTC audit logs.</div>
+    </div>
+  </div>
+</section>
+
+<section id="security" class="section">
+  <div class="sec-head">
+    <span>Defence-In-Depth Engineering</span>
+    <h2>Security Controls Built Into Every Trust Boundary</h2>
+    <p>Designed around STRIDE threat modelling to safeguard sensitive student records from unauthorised disclosure or tampering.</p>
+  </div>
+  <div class="grid-3">
+    <div class="svc-card">
+      <div>
+        <span class="svc-tag">Confidentiality</span>
+        <h3>Field-Level Fernet Encryption</h3>
+        <p>Every support disclosure and internal advisor note is encrypted prior to MongoDB storage and decrypted only after ownership checks pass.</p>
+      </div>
+    </div>
+    <div class="svc-card">
+      <div>
+        <span class="svc-tag">Access Control</span>
+        <h3>Strict RBAC &amp; IDOR Prevention</h3>
+        <p>Students, Support Advisors, and Administrators operate within isolated permission scopes?blocking cross-student URL tampering with HTTP 403.</p>
+      </div>
+    </div>
+    <div class="svc-card">
+      <div>
+        <span class="svc-tag">Accountability</span>
+        <h3>Immutable UTC Audit Trail</h3>
+        <p>Authentication attempts, role updates, case assignments, and blocked unauthorised probes are logged with timestamps and client IP addresses.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="services" class="section" style="padding-top:1rem">
+  <div class="sec-head">
+    <span>University Support Categories</span>
+    <h2>Dedicated Pathways for Every Student Need</h2>
+    <p>Select a support domain to sign in or register and submit an encrypted case directly to the relevant university team.</p>
+  </div>
+  <div class="grid-3">
+    <div class="svc-card">
+      <div>
+        <span class="svc-tag">Academic Registry</span>
+        <h3>Academic Support</h3>
+        <p>Guidance on mitigating circumstances, assessment extensions, academic appeals, and study skill adjustments.</p>
+      </div>
+      <a href="{{ url_for('auth.login', role='student') }}" class="btn btn-outline btn-sm">Request Academic Support</a>
+    </div>
+    <div class="svc-card">
+      <div>
+        <span class="svc-tag">Priority Safeguarding</span>
+        <h3>Wellbeing Support</h3>
+        <p>Confidential counselling referrals, mental health check-ins, and crisis support handled with strict privacy controls.</p>
+      </div>
+      <a href="{{ url_for('auth.login', role='student') }}" class="btn btn-outline btn-sm">Request Wellbeing Support</a>
+    </div>
+    <div class="svc-card">
+      <div>
+        <span class="svc-tag">Student Finance</span>
+        <h3>Financial Concerns</h3>
+        <p>Confidential emergency hardship fund applications, maintenance loan delay guidance, and budgeting advice.</p>
+      </div>
+      <a href="{{ url_for('auth.login', role='student') }}" class="btn btn-outline btn-sm">Request Financial Advice</a>
+    </div>
+    <div class="svc-card">
+      <div>
+        <span class="svc-tag">Inclusive Learning</span>
+        <h3>Disability Support</h3>
+        <p>Reasonable adjustment plans, extra exam time arrangements, assistive technology, and confidential medical documentation.</p>
+      </div>
+      <a href="{{ url_for('auth.login', role='student') }}" class="btn btn-outline btn-sm">Request Disability Support</a>
+    </div>
+    <div class="svc-card">
+      <div>
+        <span class="svc-tag">Campus Living</span>
+        <h3>Accommodation Issues</h3>
+        <p>Confidential resolution for tenancy concerns, flatmate disputes, maintenance escalations, and emergency housing transfers.</p>
+      </div>
+      <a href="{{ url_for('auth.login', role='student') }}" class="btn btn-outline btn-sm">Report Housing Concern</a>
+    </div>
+    <div class="svc-card">
+      <div>
+        <span class="svc-tag">General Advisory</span>
+        <h3>Other Support Requests</h3>
+        <p>Confidential triage for international student visas, administrative queries, or specialist university referrals.</p>
+      </div>
+      <a href="{{ url_for('auth.login', role='student') }}" class="btn btn-outline btn-sm">Submit General Enquiry</a>
+    </div>
+  </div>
+</section>
+
+<section id="workflow" class="section" style="padding-top:1rem">
+  <div class="sec-head">
+    <span>Transparent Case Lifecycle</span>
+    <h2>How UniCare Shield Protects Your Request</h2>
+  </div>
+  <div class="grid-4">
+    <div class="step-card">
+      <div class="step-num">01</div>
+      <h4 style="color:var(--navy);margin-bottom:.35rem">Verified Registration</h4>
+      <p style="color:var(--muted);font-size:.86rem">Create an account protected by salted PBKDF2-SHA256 hashing and strong password complexity rules.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">02</div>
+      <h4 style="color:var(--navy);margin-bottom:.35rem">Encrypted Submission</h4>
+      <p style="color:var(--muted);font-size:.86rem">Choose your category and priority level; your description is encrypted before database persistence.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">03</div>
+      <h4 style="color:var(--navy);margin-bottom:.35rem">Advisor Assignment</h4>
+      <p style="color:var(--muted);font-size:.86rem">Administrators assign your case to a vetted Support Advisor who records encrypted progress notes.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">04</div>
+      <h4 style="color:var(--navy);margin-bottom:.35rem">Audited Resolution</h4>
+      <p style="color:var(--muted);font-size:.86rem">Track status updates from Open to Resolved with full accountability across every action.</p>
+    </div>
+  </div>
+</section>
+
+<section id="faq" class="section" style="padding-top:1rem">
+  <div class="sec-head">
+    <span>Privacy &amp; Governance</span>
+    <h2>Frequently Asked Security Questions</h2>
+  </div>
+  <div class="faq-list">
+    <details class="faq" open>
+      <summary>Who is authorised to read my confidential support description?</summary>
+      <p>Only you (the case owner), your assigned Support Advisor, and designated Student Support Administrators can decrypt and view your case. Any attempt by another student to open your case URL is blocked with HTTP 403 and logged.</p>
+    </details>
+    <details class="faq">
+      <summary>How is my personal data protected inside the database?</summary>
+      <p>Case descriptions and internal advisor notes are encrypted using symmetric Fernet cryptography (AES-128-CBC with HMAC-SHA256 authentication) before being written to MongoDB Atlas, ensuring database administrators cannot read plaintext disclosures.</p>
+    </details>
+    <details class="faq">
+      <summary>How do Support Advisors and Administrators access the portal?</summary>
+      <p>All new accounts register under the Principle of Least Privilege as Students. Verified staff accounts are promoted to the Advisor (Staff) role by an Administrator inside the RBAC User Management console.</p>
+    </details>
+  </div>
+</section>
+
+<div style="padding:0 1.5rem">
+  <section class="cta-band">
+    <h2 style="font-size:1.85rem;margin-bottom:.65rem">Confidential Support Is Always Within Reach</h2>
+    <p style="color:#cbd5e1;max-width:600px;margin:0 auto 1.5rem">Sign in to your student, advisor, or administrator workspace to manage support cases securely.</p>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+      <a href="{{ url_for('auth.register') }}" class="btn btn-teal">Create Student Account</a>
+      <a href="{{ url_for('auth.login', role='staff') }}" class="btn btn-outline">Advisor &amp; Admin Sign In</a>
+    </div>
+  </section>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div>
+      <h4>UniCare Shield</h4>
+      <p>Secure Student Support Case Management System engineered for COM7033 Secure Software Development at Leeds Trinity University.</p>
+    </div>
+    <div>
+      <h4>Portal Access</h4>
+      <a href="{{ url_for('auth.login', role='student') }}">Student Portal</a>
+      <a href="{{ url_for('auth.login', role='staff') }}">Advisor Workspace</a>
+      <a href="{{ url_for('auth.login', role='admin') }}">Admin Oversight</a>
+    </div>
+    <div>
+      <h4>Support Categories</h4>
+      <a href="#services">Academic &amp; Mitigating Circumstances</a>
+      <a href="#services">Wellbeing &amp; Mental Health</a>
+      <a href="#services">Financial, Disability &amp; Housing</a>
+    </div>
+  </div>
+</footer>
+{% endblock %}

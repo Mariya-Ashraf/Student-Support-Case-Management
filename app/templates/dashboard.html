@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top-bar">
+  <div>
+    <h1>Support Case Dashboard</h1>
+    <p style="color:var(--muted)">Welcome back, <strong>{{ current_user.full_name }}</strong> ({{ current_user.course }})</p>
+  </div>
+  {% if current_user.role == 'student' %}
+  <a href="{{ url_for('cases.new_case') }}" class="btn btn-teal">+ New Support Request</a>
+  {% endif %}
+</div>
+<div class="kpi-grid">
+  <div class="kpi"><span>Total Cases</span><strong>{{ stats.total }}</strong></div>
+  <div class="kpi"><span>Active / Open</span><strong>{{ stats.open }}</strong></div>
+  <div class="kpi"><span>High / Urgent</span><strong>{{ stats.urgent }}</strong></div>
+  <div class="kpi"><span>Resolved / Closed</span><strong>{{ stats.resolved }}</strong></div>
+</div>
+<div class="card">
+  <table>
+    <thead>
+      <tr><th>Subject</th><th>Category</th><th>Priority</th><th>Student (ID / Course)</th><th>Status</th><th>Assigned Advisor</th><th>Action</th></tr>
+    </thead>
+    <tbody>
+      {% for c in cases %}
+      <tr>
+        <td><strong>{{ c.subject }}</strong></td>
+        <td>{{ c.category }}</td>
+        <td><span class="pill {% if c.priority in ('Urgent','High') %}pill-urgent{% endif %}">{{ c.priority }}</span></td>
+        <td>{{ c.student_name }}<br><small style="color:var(--muted)">{{ c.student_number }} &bull; {{ c.course }}</small></td>
+        <td><span class="pill {% if c.status in ('Resolved','Closed') %}pill-resolved{% endif %}">{{ c.status }}</span></td>
+        <td>{{ c.assigned_staff_name or 'Unassigned' }}</td>
+        <td>
+          <a href="{{ url_for('cases.view_case', case_id=c._id) }}" class="btn btn-primary btn-sm">Open</a>
+          {% if current_user.role == 'admin' and staff_members %}
+          <form method="POST" action="{{ url_for('cases.assign_case', case_id=c._id) }}" style="display:inline-flex;gap:5px;margin-left:6px">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <select name="staff_id" style="padding:4px 6px;width:auto">
+              {% for s in staff_members %}<option value="{{ s._id }}">{{ s.full_name }}</option>{% endfor %}
+            </select>
+            <button type="submit" class="btn btn-teal btn-sm">Assign</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" style="text-align:center;color:var(--muted)">No support cases available for your role yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
