@@ -27,3 +27,5 @@ class Config:
 
     # Enable Flask-WTF CSRF protection globally across all POST forms.
     WTF_CSRF_ENABLED = True
+
+    MONGO_DB_NAME = os.getenv("MONGO_DB_NAME", "unicare_shield")

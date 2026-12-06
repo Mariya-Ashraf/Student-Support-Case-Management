@@ -88,6 +88,7 @@ def login():
             user.reset_login_attempts()
             # Clear pre-authentication session state to mitigate Session Fixation (CWE-384)
             session.clear()
+            session.permanent = True
             login_user(user)
             log_security_event("LOGIN_SUCCESS", email, f"Authenticated successfully as {user.role}")
             return redirect(url_for("cases.dashboard"))
