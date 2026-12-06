@@ -1,4 +1,4 @@
-from app.security import encrypt_text, decrypt_text, is_strong_password, sanitize_string
+﻿from app.security import encrypt_text, decrypt_text, is_strong_password, sanitize_string
 from app.extensions import mongo
 from app.models.user import User
 
@@ -81,8 +81,7 @@ def test_admin_role_promotion_and_staff_case_status_update(client):
     client.get("/logout")
 
     client.post("/login", data={"email": "admin@uni.ac.uk", "password": "Password123!", "portal_role": "admin"})
-    from app.extensions import get_db
-    db = get_db()
+    from app.extensions import db
     advisor = db.users.find_one({"email": "advisor@uni.ac.uk"})
     case_doc = db.cases.find_one({"student_email": "student3@uni.ac.uk"})
 
@@ -103,3 +102,4 @@ def test_admin_role_promotion_and_staff_case_status_update(client):
     assert resp_update.status_code == 200
     assert b"Extension approved and logged." in resp_update.data
     assert db.cases.find_one({"_id": case_doc["_id"]})["status"] == "Resolved"
+
