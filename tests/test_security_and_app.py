@@ -55,3 +55,51 @@ def test_end_to_end_case_workflow_and_idor_block(client):
     client.post("/login", data={"email": "sb@uni.ac.uk", "password": "PassB12345!"})
     resp = client.get(f"/cases/{case_id}")
     assert resp.status_code == 403
+
+
+def test_csrf_rejection_when_enabled(app):
+    """Tampering (T): POST requests without a valid CSRF token must be rejected with HTTP 400."""
+    app.config["WTF_CSRF_ENABLED"] = True
+    client = app.test_client()
+    resp = client.post(
+        "/login",
+        data={"email": "student1@uni.ac.uk", "password": "Password123!", "portal_role": "student"},
+    )
+    app.config["WTF_CSRF_ENABLED"] = False
+    assert resp.status_code == 400
+
+
+def test_admin_role_promotion_and_staff_case_status_update(client):
+    """Elevation of Privilege (E) & Workflow: Admin promotes Staff, assigns case, and Staff updates status."""
+    client.post("/register", data={"full_name": "Admin User", "email": "admin@uni.ac.uk", "password": "Password123!", "confirm_password": "Password123!"})
+    client.get("/logout")
+    client.post("/register", data={"full_name": "Advisor User", "email": "advisor@uni.ac.uk", "password": "Password123!", "confirm_password": "Password123!"})
+    client.get("/logout")
+    client.post("/register", data={"full_name": "Student Three", "email": "student3@uni.ac.uk", "password": "Password123!", "confirm_password": "Password123!"})
+
+    client.post("/cases/new", data={"category": "Academic Support", "priority": "High", "description": "Confidential exam extension request."})
+    client.get("/logout")
+
+    client.post("/login", data={"email": "admin@uni.ac.uk", "password": "Password123!", "portal_role": "admin"})
+    from app.extensions import get_db
+    db = get_db()
+    advisor = db.users.find_one({"email": "advisor@uni.ac.uk"})
+    case_doc = db.cases.find_one({"student_email": "student3@uni.ac.uk"})
+
+    resp_role = client.post(f"/admin/users/{advisor['_id']}/role", data={"role": "staff"}, follow_redirects=True)
+    assert resp_role.status_code == 200
+    assert db.users.find_one({"_id": advisor["_id"]})["role"] == "staff"
+
+    resp_assign = client.post(f"/cases/{case_doc['_id']}/assign", data={"assigned_to": str(advisor["_id"])}, follow_redirects=True)
+    assert resp_assign.status_code == 200
+    client.get("/logout")
+
+    client.post("/login", data={"email": "advisor@uni.ac.uk", "password": "Password123!", "portal_role": "staff"})
+    resp_update = client.post(
+        f"/cases/{case_doc['_id']}/update",
+        data={"status": "Resolved", "advisor_note": "Extension approved and logged."},
+        follow_redirects=True,
+    )
+    assert resp_update.status_code == 200
+    assert b"Extension approved and logged." in resp_update.data
+    assert db.cases.find_one({"_id": case_doc["_id"]})["status"] == "Resolved"
