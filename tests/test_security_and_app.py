@@ -70,53 +70,121 @@ def test_csrf_rejection_when_enabled(app):
 
 
 def test_admin_role_promotion_and_staff_case_status_update(app, client):
-    """Elevation of Privilege (E) & Workflow: Admin promotes Staff, assigns case, and Staff updates status."""
-    client.post("/register", data={"full_name": "Admin User", "email": "admin@uni.ac.uk", "password": "Password123!", "confirm_password": "Password123!"})
-    client.get("/logout")
-    client.post("/register", data={"full_name": "Advisor User", "email": "advisor@uni.ac.uk", "password": "Password123!", "confirm_password": "Password123!"})
-    client.get("/logout")
-    client.post("/register", data={"full_name": "Student Three", "email": "student3@uni.ac.uk", "password": "Password123!", "confirm_password": "Password123!"})
+    """Test admin permissions, staff assignment and case status updates."""
 
-    client.post("/cases/new", data={
-        "title": "Exam Extension Request",
-        "subject": "Exam Extension Request",
-        "category": "Academic Support",
-        "priority": "High",
-        "description": "Confidential exam extension request."
+    # Create the first account as admin, followed by advisor and student.
+    client.post("/register", data={
+        "full_name": "Admin User",
+        "email": "admin@uni.ac.uk",
+        "password": "Password123!",
+        "confirm_password": "Password123!"
     })
     client.get("/logout")
 
-    # 1. Verify Student cannot access Admin or Audit routes (RBAC HTTP 403)
-    client.post("/login", data={"email": "student3@uni.ac.uk", "password": "Password123!", "portal_role": "student"})
-    for route in [r.rule for r in app.url_map.iter_rules() if ("admin" in r.rule or "audit" in r.rule) and "<" not in r.rule]:
-        assert client.get(route).status_code == 403
+    client.post("/register", data={
+        "full_name": "Advisor User",
+        "email": "advisor@uni.ac.uk",
+        "password": "Password123!",
+        "confirm_password": "Password123!"
+    })
     client.get("/logout")
 
-    # 2. Admin promotes Advisor User to staff via POST /admin/users
-    client.post("/login", data={"email": "admin@uni.ac.uk", "password": "Password123!", "portal_role": "admin"})
+    client.post("/register", data={
+        "full_name": "Student Three",
+        "email": "student3@uni.ac.uk",
+        "password": "Password123!",
+        "confirm_password": "Password123!"
+    })
+    client.get("/logout")
+
+    # Log in as the student before creating a support case.
+    client.post("/login", data={
+        "email": "student3@uni.ac.uk",
+        "password": "Password123!"
+    })
+
+    create_response = client.post("/cases/new", data={
+        "category": "Wellbeing Support",
+        "priority": "High",
+        "subject": "Exam Extension Request",
+        "description": "Confidential exam extension request for testing."
+    }, follow_redirects=True)
+
+    assert create_response.status_code == 200
+
+    client.get("/logout")
+
     from app.extensions import mongo
     db = mongo.db
+
     advisor = db.users.find_one({"email": "advisor@uni.ac.uk"})
     student = db.users.find_one({"email": "student3@uni.ac.uk"})
-    case_doc = db.cases.find_one({"student_id": str(student["_id"])}) or db.cases.find_one()
+
+    assert advisor is not None
+    assert student is not None
+
+    case_doc = db.cases.find_one({"student_id": str(student["_id"])})
     assert case_doc is not None
 
-    resp_role = client.post("/admin/users", data={"role": "staff", "user_id": str(advisor["_id"])}, follow_redirects=True)
-    assert resp_role.status_code == 200
-    assert db.users.find_one({"_id": advisor["_id"]})["role"] == "staff"
+    # A student must not access administrator routes.
+    client.post("/login", data={
+        "email": "student3@uni.ac.uk",
+        "password": "Password123!"
+    })
 
-    # 3. Admin assigns case to Staff Advisor
-    assign_url = f"/cases/{case_doc['_id']}/assign"
-    client.post(assign_url, data={"assigned_to": str(advisor["_id"]), "advisor_id": str(advisor["_id"])}, follow_redirects=True)
+    admin_routes = [
+        route.rule for route in app.url_map.iter_rules()
+        if ("admin" in route.rule or "audit" in route.rule)
+        and "<" not in route.rule
+    ]
+
+    for route in admin_routes:
+        assert client.get(route).status_code == 403
+
     client.get("/logout")
 
-    # 4. Staff Advisor signs in, views case, and updates status to Resolved
-    client.post("/login", data={"email": "advisor@uni.ac.uk", "password": "Password123!", "portal_role": "staff"})
+    # Admin promotes the advisor to staff.
+    client.post("/login", data={
+        "email": "admin@uni.ac.uk",
+        "password": "Password123!"
+    })
+
+    role_response = client.post("/admin/users", data={
+        "role": "staff",
+        "user_id": str(advisor["_id"])
+    }, follow_redirects=True)
+
+    assert role_response.status_code == 200
+
+    advisor = db.users.find_one({"email": "advisor@uni.ac.uk"})
+    assert advisor["role"] == "staff"
+
+    # Admin assigns the case using the field expected by the route.
+    assign_url = f"/cases/{case_doc['_id']}/assign"
+
+    client.post(assign_url, data={
+        "staff_id": str(advisor["_id"])
+    }, follow_redirects=True)
+
+    updated_case = db.cases.find_one({"_id": case_doc["_id"]})
+    assert updated_case["assigned_staff_id"] == str(advisor["_id"])
+
+    client.get("/logout")
+
+    # Assigned staff member updates the case status.
+    client.post("/login", data={
+        "email": "advisor@uni.ac.uk",
+        "password": "Password123!"
+    })
+
     update_url = f"/cases/{case_doc['_id']}"
-    resp_update = client.post(
-        update_url,
-        data={"status": "Resolved", "advisor_note": "Extension approved and logged.", "notes": "Extension approved and logged."},
-        follow_redirects=True,
-    )
-    assert resp_update.status_code == 200
-    assert db.cases.find_one({"_id": case_doc["_id"]})["status"] == "Resolved"
+
+    update_response = client.post(update_url, data={
+        "status": "Resolved",
+        "internal_note": "Extension approved and logged."
+    }, follow_redirects=True)
+
+    assert update_response.status_code == 200
+
+    updated_case = db.cases.find_one({"_id": case_doc["_id"]})
+    assert updated_case["status"] == "Resolved"
